@@ -32,6 +32,24 @@ private val keyToChar: Map<Key, Char> = mapOf(
     Key.Z to 'z', Key.X to 'x', Key.C to 'c', Key.V to 'v', Key.B to 'b', Key.N to 'n', Key.M to 'm'
 )
 
+private val instruments = listOf(
+    "Piano" to 0,
+    "Electric Piano" to 4,
+    "Harpsichord" to 6,
+    "Violin" to 40,
+    "Viola" to 41,
+    "Cello" to 42,
+    "Strings" to 48,
+    "Trumpet" to 56,
+    "Trombone" to 57,
+    "French Horn" to 60,
+    "Oboe" to 68,
+    "Clarinet" to 71,
+    "Flute" to 73,
+    "Choir" to 52,
+    "Synth Pad" to 88,
+)
+
 private val MAJOR_STEPS = listOf(0, 2, 4, 5, 7, 9, 11)
 private fun hzFor(midi: Int): Double = 440.0 * 2.0.pow((midi - 69) / 12.0)
 private fun buildRow(octaveC: Int): List<Double> {
@@ -237,6 +255,40 @@ fun App() {
             ) {
                 Text("Keyboardist", fontWeight = FontWeight.SemiBold)
                 Text("Q–U / A–J / Z–M.  Hold Space = ♯, Ctrl = ♭.  1–9 = set octave")
+
+                var expanded by remember { mutableStateOf(false) }
+                var selected by remember { mutableStateOf(instruments.first()) }
+
+                LaunchedEffect(selected.second) {
+                    Audio.setInstrument(selected.second)
+                }
+
+                Box {
+                    Text(
+                        text = "Instrument: ${selected.first}",
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .clickable { expanded = true }
+                    )
+
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        instruments.forEach { item ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(item.first) },
+                                onClick = {
+                                    selected = item
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
 
                 KeysRow(
                     keys = topRow,

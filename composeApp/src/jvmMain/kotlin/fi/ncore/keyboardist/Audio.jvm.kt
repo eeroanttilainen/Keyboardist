@@ -125,6 +125,9 @@ private object MidiPiano {
         pedalDown = false
         channel.controlChange(64, 0)   // damper pedal off
     }
+    fun setInstrument(program: Int) {
+        channel.programChange(program.coerceIn(0, 127))
+    }
 }
 
 actual object Audio {
@@ -134,4 +137,7 @@ actual object Audio {
     actual fun allOff() = MidiPiano.allOff()
     actual fun sustainDown() = MidiPiano.sustainDown()
     actual fun sustainUp() = MidiPiano.sustainUp()
+    actual fun setInstrument(program: Int) {
+        MidiPiano.setInstrument(program)
+    }
 }

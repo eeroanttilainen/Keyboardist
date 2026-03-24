@@ -11,4 +11,5 @@ expect object Audio {
 
     fun sustainDown()
     fun sustainUp()
+    fun setInstrument(program: Int)
 }
